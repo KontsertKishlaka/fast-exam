@@ -1,0 +1,29 @@
+{{define "_modals.html"}}
+</main>
+
+<dialog id="appModal" class="app-modal" aria-labelledby="modalTitle">
+    <div id="modalHeader" class="modal-header">
+        <span id="modalIcon" class="modal-icon" aria-hidden="true"></span>
+        <strong id="modalTitle">Уведомление</strong>
+    </div>
+    <div class="modal-body">
+        <p id="modalText"></p>
+    </div>
+    <div class="modal-footer">
+        <button type="button" id="modalCancelBtn" class="btn btn-secondary" hidden>Отмена</button>
+        <button type="button" id="modalOkBtn" class="btn btn-primary">ОК</button>
+    </div>
+</dialog>
+
+{{if .Flash}}
+<div id="flashData"
+     data-type="{{.Flash.Type}}"
+     data-title="{{.Flash.Title}}"
+     data-text="{{.Flash.Text}}"
+     hidden></div>
+{{end}}
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
+{{end}}

@@ -1,0 +1,96 @@
+{{define "cart.html"}}
+{{template "_header.html" .BaseView}}
+
+<section class="panel">
+    <h2>Состав формируемого заказа</h2>
+
+    {{if not .Items}}
+        <div class="empty-box">
+            В текущем заказе пока нет позиций. Перейдите в <a href="/">каталог товаров</a> и выберите модель и размер.
+        </div>
+    {{else}}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Модель (наименование и производство)</th>
+                    <th>Размер</th>
+                    <th>Цена за ед.</th>
+                    <th>Количество</th>
+                    <th>Сумма</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Items}}
+                    <tr>
+                        <td>{{.ProductName}} | {{.Manufacturer}}</td>
+                        <td>{{.SizeValue}}</td>
+                        <td>{{formatPrice .UnitPrice}} руб.</td>
+                        <td>
+                            <form method="post" action="/cart/update" class="inline-form qty-update-form">
+                                <input type="hidden" name="product_id" value="{{.ProductID}}">
+                                <input type="hidden" name="size_id" value="{{.SizeID}}">
+                                <input type="number"
+                                       name="quantity"
+                                       value="{{.Quantity}}"
+                                       min="1"
+                                       max="{{.MaxStock}}"
+                                       data-max="{{.MaxStock}}"
+                                       class="qty-small">
+                                <button type="submit" class="btn btn-secondary">Применить</button>
+                            </form>
+                        </td>
+                        <td>{{formatPrice (mul .Quantity .UnitPrice)}} руб.</td>
+                        <td>
+                            <form method="post" action="/cart/remove" class="inline-form">
+                                <input type="hidden" name="product_id" value="{{.ProductID}}">
+                                <input type="hidden" name="size_id" value="{{.SizeID}}">
+                                <button type="submit" class="btn btn-danger">Убрать</button>
+                            </form>
+                        </td>
+                    </tr>
+                {{end}}
+            </tbody>
+        </table>
+
+        <div class="total-row">
+            Итоговая сумма по заказу: <strong>{{formatPrice .TotalSum}} руб.</strong>
+        </div>
+
+        <form id="confirmOrderForm" method="post" action="/cart/confirm" class="confirm-box">
+            {{if .CanSelectClient}}
+                <div class="field-row">
+                    <div class="field-group">
+                        <label for="clientSelect">Клиент заказа:</label>
+                        <select id="clientSelect" name="client_id">
+                            {{range .Clients}}
+                                <option value="{{.ID}}"{{if eq $.SelectedClient .ID}} selected{{end}}>
+                                    {{.FullName}} ({{.RoleName}})
+                                </option>
+                            {{end}}
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label for="orderDateInput">Дата заказа:</label>
+                        <input type="date" id="orderDateInput" name="order_date" value="{{.DefaultDateISO}}">
+                    </div>
+                </div>
+            {{end}}
+
+            <div class="form-actions">
+                <a href="/" class="btn btn-secondary">Добавить еще товары</a>
+                <button type="submit" class="btn btn-primary">Подтвердить и оформить заказ</button>
+            </div>
+        </form>
+
+        <form method="post"
+              action="/cart/cancel"
+              class="cancel-box js-confirm-form"
+              data-confirm="Отменить оформление текущего заказа и очистить список выбранных позиций?">
+            <button type="submit" class="btn btn-danger">Отказаться от заказа</button>
+        </form>
+    {{end}}
+</section>
+
+{{template "_modals.html" .BaseView}}
+{{end}}

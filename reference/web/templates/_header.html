@@ -1,0 +1,48 @@
+{{define "_header.html"}}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}}</title>
+    <link rel="icon" type="image/x-icon" href="/static/images/favicon.ico">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-left">
+        <a href="/" class="brand-link">
+            <img src="/static/images/logo.png" alt="Логотип Чудо Обувь" class="brand-logo">
+            <span class="brand-name">Чудо Обувь</span>
+        </a>
+        <span class="page-divider">|</span>
+        <h1 class="page-title">{{.PageHeader}}</h1>
+        {{if .BackURL}}
+            <a href="{{.BackURL}}" class="btn btn-secondary">Назад</a>
+        {{end}}
+    </div>
+
+    <div class="topbar-right">
+        {{if .User}}
+            <a href="/cart" class="btn btn-primary">Заказ ({{.DraftCount}})</a>
+            {{if .User.IsStaff}}
+                <a href="/orders" class="btn btn-secondary">Заказы</a>
+            {{end}}
+            <div class="user-box">
+                <span class="user-fio">{{.User.FullName}}</span>
+                <span class="user-role">{{.User.RoleName}}</span>
+            </div>
+            <form method="post" action="/logout" class="inline-form">
+                <button type="submit" class="btn btn-secondary">Выйти</button>
+            </form>
+        {{else}}
+            <div class="user-box">
+                <span class="user-fio">Гость</span>
+                <span class="user-role">Неавторизованный пользователь</span>
+            </div>
+            <a href="/login" class="btn btn-primary">Войти</a>
+        {{end}}
+    </div>
+</header>
+<main class="container">
+{{end}}

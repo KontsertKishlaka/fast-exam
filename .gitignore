@@ -1,0 +1,23 @@
+# ИСХОДНЫЕ НЕССТРУКТУРИРОВАННЫЕ МАТЕРИАЛЫ ЭКЗАМЕНА
+.input/
+
+# СЕКРЕТЫ И ЛОКАЛЬНОЕ ОКРУЖЕНИЕ
+.env
+.env.*
+!.env.example
+
+# АРТЕФАКТЫ СБОРКИ И IDE
+*.exe
+*.dll
+*.so
+*.dylib
+*.log
+Thumbs.db
+bin/
+dist/
+tmp/
+.vscode/
+.idea/
+
+# ЛОКАЛЬНАЯ ДОКУМЕНТАЦИЯ
+.MY-NOTES.md

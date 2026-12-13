@@ -1,0 +1,28 @@
+{{define "login.html"}}
+{{template "_header.html" .}}
+
+<section class="panel form-panel">
+    <h2>Вход в систему "Чудо Обувь"</h2>
+    <p class="muted-text">Укажите логин пользователя из базы данных. Пароль вводить не требуется.</p>
+
+    <form id="loginForm" method="post" action="/login" class="stack-form">
+        <label for="loginInput">Логин:</label>
+        <input type="text"
+               id="loginInput"
+               name="login"
+               placeholder="Например: isivanov, papetrov, asidorova"
+               autocomplete="username">
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Войти</button>
+        </div>
+    </form>
+
+    <hr class="divider">
+
+    <form method="post" action="/guest">
+        <button type="submit" class="btn btn-secondary">Войти как гость (только просмотр)</button>
+    </form>
+</section>
+
+{{template "_modals.html" .}}
+{{end}}

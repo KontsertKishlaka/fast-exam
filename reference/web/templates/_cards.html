@@ -1,0 +1,32 @@
+{{define "_cards.html"}}
+{{if not .Products}}
+    <div class="empty-box">По выбранным условиям модели обуви не найдены.</div>
+{{else}}
+    <div class="product-list">
+        {{range .Products}}
+            <a class="product-card{{if .IsCriticalStock}} product-card-critical{{end}}"
+               href="{{if $.IsAuthorized}}/products/{{.ID}}{{else}}#{{end}}"
+               data-guest="{{if $.IsAuthorized}}0{{else}}1{{end}}">
+                <div class="card-img-wrap">
+                    <img src="{{.ImageURL}}"
+                         alt="{{.Name}}"
+                         class="card-img"
+                         onerror="this.src='/static/images/picture.png'">
+                </div>
+                <div class="card-body">
+                    <div class="card-title-row">{{.Manufacturer}} | {{.Name}}</div>
+                    <div class="card-meta">Категория: {{.CategoryName}}</div>
+                    <div class="card-meta">Количество: {{.StockLabel}}</div>
+                    <div class="card-meta">Состав: {{.Composition}}</div>
+                </div>
+                <div class="card-price-wrap">
+                    <div class="card-price">{{formatPrice .FinalPrice}} руб.</div>
+                    {{if .HasDiscount}}
+                        <div class="card-old-price">Без скидки: {{formatPrice .BasePrice}} руб.</div>
+                    {{end}}
+                </div>
+            </a>
+        {{end}}
+    </div>
+{{end}}
+{{end}}

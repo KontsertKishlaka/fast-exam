@@ -1,0 +1,96 @@
+{{define "product.html"}}
+{{template "_header.html" .BaseView}}
+
+<section class="panel detail-panel">
+    <div class="detail-grid">
+        <div class="detail-img-wrap">
+            <img src="{{.Product.ImageURL}}"
+                 alt="{{.Product.Name}}"
+                 class="detail-img"
+                 onerror="this.src='/static/images/picture.png'">
+        </div>
+
+        <div class="detail-info">
+            <h2>{{.Product.Manufacturer}} | {{.Product.Name}}</h2>
+            <table class="info-table">
+                <tbody>
+                    <tr>
+                        <th>Категория</th>
+                        <td>{{.Product.CategoryName}} ({{.Product.Subcategory}})</td>
+                    </tr>
+                    <tr>
+                        <th>Производство</th>
+                        <td>{{.Product.Manufacturer}}</td>
+                    </tr>
+                    <tr>
+                        <th>Цена со скидкой</th>
+                        <td>
+                            <strong>{{formatPrice .Product.FinalPrice}} руб.</strong>
+                            {{if .Product.HasDiscount}}
+                                <span class="muted-text">(скидка 25%, базовая цена {{formatPrice .Product.BasePrice}} руб.)</span>
+                            {{end}}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Состав</th>
+                        <td>{{.Product.Composition}}</td>
+                    </tr>
+                    <tr>
+                        <th>Описание</th>
+                        <td>{{.Product.Description}}</td>
+                    </tr>
+                    <tr>
+                        <th>Размерный ряд модели</th>
+                        <td>
+                            {{if .Product.AllSizes}}
+                                {{range $i, $s := .Product.AllSizes}}{{if $i}}, {{end}}{{$s.SizeValue}} (ост. {{$s.Quantity}}){{end}}
+                            {{else}}
+                                Нет размеров на складе
+                            {{end}}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="order-box">
+                <h3>Добавить в заказ</h3>
+                {{if not .Product.AvailableSizes}}
+                    <p class="error-inline">Все размеры этой модели закончились. Вы можете вернуться назад и выбрать другую модель.</p>
+                {{else}}
+                    <form id="addToCartForm" method="post" action="/cart/add" class="inline-controls">
+                        <input type="hidden" name="product_id" value="{{.Product.ID}}">
+
+                        <div class="field-group">
+                            <label for="sizeSelect">Доступный размер:</label>
+                            <select id="sizeSelect" name="size_id">
+                                {{range .Product.AvailableSizes}}
+                                    <option value="{{.SizeID}}" data-stock="{{.Quantity}}">
+                                        Размер {{.SizeValue}} (доступно: {{.Quantity}} шт.)
+                                    </option>
+                                {{end}}
+                            </select>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="qtyInput">Количество:</label>
+                            <input type="number"
+                                   id="qtyInput"
+                                   name="quantity"
+                                   min="1"
+                                   step="1"
+                                   value="1">
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-secondary">Добавить позицию</button>
+                            <button type="submit" name="go_cart" value="1" class="btn btn-primary">Добавить и перейти к заказу</button>
+                        </div>
+                    </form>
+                {{end}}
+            </div>
+        </div>
+    </div>
+</section>
+
+{{template "_modals.html" .BaseView}}
+{{end}}

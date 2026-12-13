@@ -1,0 +1,67 @@
+{{define "order_detail.html"}}
+{{template "_header.html" .BaseView}}
+
+<section class="panel">
+    <div class="order-summary-grid">
+        <div><strong>Номер заказа:</strong> №{{.Order.ID}}</div>
+        <div><strong>Дата заказа:</strong> {{.Order.OrderDate}}</div>
+        <div><strong>Клиент:</strong> {{.Order.ClientName}}</div>
+        <div><strong>Итоговая сумма:</strong> {{formatPrice .Order.TotalSum}} руб.</div>
+    </div>
+
+    {{if .CanEdit}}
+        <form id="editOrderDateForm" method="post" action="/orders/{{.Order.ID}}/date" class="inline-controls edit-date-box">
+            <label for="editOrderDate">Изменить дату заказа (Администратор):</label>
+            <input type="date" id="editOrderDate" name="order_date" value="{{.Order.OrderDate}}">
+            <button type="submit" class="btn btn-primary">Сохранить дату</button>
+        </form>
+    {{end}}
+
+    <h3>Состав заказа</h3>
+    {{if not .Order.Items}}
+        <div class="empty-box">В этом заказе не осталось товарных позиций.</div>
+    {{else}}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Модель (наименование и производство)</th>
+                    <th>Размер</th>
+                    <th>Количество</th>
+                    <th>Цена за единицу</th>
+                    <th>Сумма</th>
+                    {{if .CanEdit}}
+                        <th>Редактирование</th>
+                    {{end}}
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Order.Items}}
+                    <tr>
+                        <td>{{.ProductName}} | {{.Manufacturer}}</td>
+                        <td>{{.SizeValue}}</td>
+                        <td>{{.Quantity}}</td>
+                        <td>{{formatPrice .UnitPrice}} руб.</td>
+                        <td>{{formatPrice .LineTotal}} руб.</td>
+                        {{if $.CanEdit}}
+                            <td>
+                                <form method="post"
+                                      action="/orders/{{$.Order.ID}}/items/{{.ID}}/delete"
+                                      class="inline-form js-confirm-form"
+                                      data-confirm="Удалить позицию &quot;{{.ProductName}}&quot; (размер {{.SizeValue}}) из заказа и вернуть {{.Quantity}} шт. на склад?">
+                                    <button type="submit" class="btn btn-danger">Удалить позицию</button>
+                                </form>
+                            </td>
+                        {{end}}
+                    </tr>
+                {{end}}
+            </tbody>
+        </table>
+    {{end}}
+
+    <div class="total-row">
+        Итоговая сумма по заказу: <strong>{{formatPrice .Order.TotalSum}} руб.</strong>
+    </div>
+</section>
+
+{{template "_modals.html" .BaseView}}
+{{end}}
